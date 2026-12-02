@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaEE入門｜ブラウザからのデータの入力 学習ガイド</title>
+<style>
+:root{
+  --ink:#1f2933; --sub:#52606d; --line:#d9e2ec; --bg:#f7f9fb; --card:#fff;
+  --navy:#102a43;
+  --client:#2563eb; --client-bg:#e8f0fe;
+  --web:#475569;    --web-bg:#eef1f5;
+  --res:#be123c;    --res-bg:#fde8ee;
+  --biz:#059669;    --biz-bg:#e3f6ef;
+  --req:#2563eb; --req-bg:#e8f0fe;
+  --resp:#ea580c; --resp-bg:#fff1e6;
+  --mv:#2563eb; --mv-bg:#e8f0fe;   /* Movie */
+  --gn:#9333ea; --gn-bg:#f3e8ff;   /* Genre */
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75}
+header{background:var(--navy);color:#fff;padding:36px 20px 28px}
+header .inner,main{max-width:980px;margin:0 auto}
+header .inner{display:flex;align-items:center;gap:20px;justify-content:space-between}
+header .kicker{font-size:13px;letter-spacing:.15em;opacity:.75}
+header h1{margin:6px 0 8px;font-size:30px;line-height:1.35}
+header p{margin:0;opacity:.85;font-size:15px}
+header .hero{flex:none;width:300px;height:110px}
+nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+nav .inner{max-width:980px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav a{white-space:nowrap;padding:12px 12px;font-size:14px;color:var(--sub);text-decoration:none;border-bottom:3px solid transparent}
+nav a:hover{color:var(--ink);border-color:#9fb3c8}
+nav a.home{color:var(--navy);font-weight:bold}
+main{padding:12px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 28px 30px;margin:26px 0}
+h2{margin:0 0 4px;font-size:23px;display:flex;align-items:center;gap:10px}
+h2 .no{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-size:15px;flex:none}
+h2 .opt{font-size:12.5px;font-weight:bold;padding:2px 10px;border-radius:999px;background:#f0f4f8;color:var(--sub)}
+.lead{color:var(--sub);margin:4px 0 20px}
+h3{font-size:17px;margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--navy);line-height:1.4}
+p{margin:8px 0}
+.point{background:#fffbea;border-left:5px solid #f0b429;padding:12px 16px;border-radius:6px;margin:18px 0;font-size:15px}
+.point b{color:#8d2b0b}
+.caution{background:var(--res-bg);border-left:5px solid var(--res);padding:12px 16px;border-radius:6px;margin:18px 0;font-size:15px}
+.caution b{color:var(--res)}
+.caution.big{border:2px solid var(--res);border-left-width:8px;font-size:16px;padding:16px 20px}
+.caution.big .head{font-size:18px}
+.caution.big .flowline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-weight:bold}
+.caution.big .flowline span{background:#fff;border:1.5px solid var(--res);border-radius:999px;padding:3px 12px;font-size:14.5px}
+.caution.big .flowline i{font-style:normal;color:var(--res)}
+.caution.big .flowline .lbl{flex-basis:100%;font-size:14px;color:var(--res);margin-bottom:-2px}
+.note{font-size:14px;color:var(--sub);background:#f0f4f8;padding:12px 16px;border-radius:8px;margin:16px 0}
+.note b{color:var(--ink)}
+.point p,.caution p,.note p{margin:6px 0 0}
+.word{background:linear-gradient(transparent 60%,#ffe58a 60%);font-weight:bold}
+.mv{color:var(--mv);font-weight:bold}
+.gn{color:var(--gn);font-weight:bold}
+
+/* goals */
+.goals{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.goals li{border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14.5px;background:#fbfcfd}
+.goals li .gi{font-size:26px;line-height:1;display:block;margin-bottom:6px}
+.goals li .when{display:block;font-size:12.5px;color:var(--sub);font-weight:bold;margin-bottom:2px}
+
+/* terms */
+dl.terms{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:8px 0;font-size:14.5px}
+dl.terms dt{font-weight:bold}
+dl.terms dd{margin:0;color:var(--sub)}
+
+/* code */
+code{font-family:Consolas,"BIZ UDゴシック","MS Gothic",monospace;background:#f0f4f8;padding:1px 6px;border-radius:4px;font-size:.92em}
+pre{font-family:Consolas,"BIZ UDゴシック","MS Gothic",monospace;background:var(--navy);color:#e2e8f0;padding:16px 18px;border-radius:10px;overflow-x:auto;line-height:1.6;font-size:14px;margin:10px 0 14px}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c-req{color:#93c5fd}
+pre .c-res{color:#fdba74}
+pre .c-dim{color:#8296ab}
+pre .c-key{color:#fde68a}
+
+/* tree */
+.tree{font-family:Consolas,"BIZ UDゴシック","MS Gothic",monospace;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:14px 18px;white-space:pre;line-height:1.65;overflow-x:auto;font-size:14px}
+.tree .c{color:var(--sub)}
+.tree .new{color:var(--biz);font-weight:bold}
+.tree .ng{color:var(--res);font-weight:bold}
+.tree .rq{color:var(--req);font-weight:bold}
+.tree .rs{color:var(--resp);font-weight:bold}
+.tree .hl{background:#ffe58a;font-weight:bold}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:14.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f0f4f8;white-space:nowrap;font-size:14px}
+
+/* flow cards */
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0 6px}
+.fcard{border-radius:12px;padding:16px 18px;border:2px solid;min-width:0}
+.fcard.req{border-color:var(--req);background:var(--req-bg)}
+.fcard.resp{border-color:var(--resp);background:var(--resp-bg)}
+.fcard .hd{font-weight:bold;font-size:16px}
+.fcard.req .hd{color:var(--req)} .fcard.resp .hd{color:var(--resp)}
+.fcard .dirtx{font-size:13px;color:var(--sub);margin:2px 0 10px}
+.fcard ul{margin:10px 0 0;padding-left:20px;font-size:14px}
+
+/* URL anatomy */
+.url{font-family:Consolas,"BIZ UDゴシック","MS Gothic",monospace;font-size:15px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:16px 14px 10px;margin:10px 0 14px}
+.url span{display:flex;flex-direction:column;align-items:center;padding:2px 4px;border-radius:6px}
+.url span i{font-style:normal;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:11.5px;color:var(--sub);margin-top:4px;white-space:nowrap}
+.url .addr{background:#eef1f5}
+.url .sep{background:#ffe58a;font-weight:bold}
+.url .p1{background:var(--mv-bg);color:var(--mv)}
+.url .p2{background:var(--gn-bg);color:var(--gn)}
+
+/* browser screenshot */
+.shots{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:12px 0}
+.browser{border:2px solid #243b53;border-radius:10px;overflow:hidden;background:#fff;min-width:0}
+.browser .bar{display:flex;align-items:center;gap:6px;background:#dfe6ee;padding:6px 10px;border-bottom:1px solid #b7c3d0}
+.browser .bar i{width:9px;height:9px;border-radius:50%;flex:none}
+.browser .bar i:nth-child(1){background:#f87171}.browser .bar i:nth-child(2){background:#fbbf24}.browser .bar i:nth-child(3){background:#34d399}
+.browser .bar span{flex:1;min-width:0;background:#fff;border-radius:999px;padding:1px 10px;font-family:Consolas,monospace;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser img{display:block;width:100%;height:auto}
+.shotcap{font-size:13.5px;font-weight:bold;margin:0 0 6px}
+.shotcap.a{color:var(--req)} .shotcap.b{color:var(--resp)}
+.arrow{font-size:30px;color:var(--navy);text-align:center;line-height:1}
+.arrow small{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+
+.illust{background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 14px;overflow-x:auto}
+.illust svg{display:block;width:100%;min-width:620px;height:auto;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
+.illust svg .mono{font-family:Consolas,"BIZ UDゴシック","MS Gothic",monospace}
+
+/* steps / checklist */
+.stephd{font-weight:bold;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.stephd .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--web-bg);color:var(--navy);font-size:13px;border:1.5px solid #9fb3c8;flex:none}
+.check{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.check label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;transition:.15s}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--biz);flex:none}
+.check label:has(input:checked){background:var(--biz-bg);border-color:var(--biz)}
+.check label:has(input:checked) span{color:var(--sub)}
+.progress{font-size:13px;color:var(--sub);margin:10px 0 0;text-align:right}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q .qt{font-weight:bold}
+.q ol.ch{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;counter-reset:ch}
+.q ol.ch li{counter-increment:ch}
+.q ol.ch button{width:100%;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+.q ol.ch button::before{content:counter(ch);flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--web-bg);color:var(--navy);font-weight:bold;font-size:12.5px;margin-top:1px}
+.q ol.ch button:hover{border-color:#9fb3c8}
+.q ol.ch button:disabled{cursor:default}
+.q ol.ch button.ok{background:var(--biz-bg);border-color:var(--biz)}
+.q ol.ch button.ok::before{content:"✓";background:var(--biz);color:#fff}
+.q ol.ch button.ng{background:var(--res-bg);border-color:var(--res)}
+.q ol.ch button.ng::before{content:"✕";background:var(--res);color:#fff}
+.q .ans{display:none;margin-top:8px;font-size:14.5px;background:#f6fbf9;border-left:4px solid var(--biz);padding:8px 12px;border-radius:6px}
+.q.done .ans{display:block}
+.q .res{font-weight:bold;margin-right:6px}
+.q .retry{font-size:12.5px;margin-top:8px;background:none;border:none;color:var(--sub);text-decoration:underline;cursor:pointer;padding:0}
+.score{font-size:14px;color:var(--sub);text-align:right;margin-top:12px}
+footer{text-align:center;font-size:12px;color:var(--sub);padding:0 0 30px}
+
+@media (max-width:760px){
+  header .hero{display:none}
+  .goals,.flow{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg)}
+  .arrow small{transform:rotate(-90deg)}
+  section{padding:20px 16px}
+  dl.terms{grid-template-columns:1fr}
+}
+@media print{
+  nav{display:none}
+  body{background:#fff}
+  section{break-inside:avoid;border-color:#ccc}
+  pre,table,.point,.caution,.note,.q,.tree,.illust{break-inside:avoid}
+  .q .ans{display:block}
+  .q .retry,.score{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== イラスト部品 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pc" viewBox="0 0 120 100">
+      <rect x="10" y="6" width="100" height="66" rx="8" fill="#dfe6ee" stroke="#243b53" stroke-width="3.5"/>
+      <rect x="19" y="14" width="82" height="50" rx="4" fill="currentColor"/>
+      <rect x="22" y="22" width="40" height="6" rx="3" fill="#fff" opacity=".7"/>
+      <rect x="22" y="33" width="56" height="4" rx="2" fill="#fff" opacity=".45"/>
+      <rect x="22" y="41" width="48" height="4" rx="2" fill="#fff" opacity=".45"/>
+      <rect x="50" y="72" width="20" height="12" fill="#b7c3d0" stroke="#243b53" stroke-width="3.5"/>
+      <rect x="28" y="84" width="64" height="9" rx="4.5" fill="#dfe6ee" stroke="#243b53" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 100 120">
+      <rect x="18" y="6" width="64" height="108" rx="10" fill="#eef2f7" stroke="#243b53" stroke-width="3.5"/>
+      <path d="M18 26 V16 a10 10 0 0 1 10 -10 h44 a10 10 0 0 1 10 10 V26 Z" fill="currentColor" stroke="#243b53" stroke-width="3.5"/>
+      <rect x="29" y="36" width="42" height="9" rx="3" fill="#c5d0dc" stroke="#243b53" stroke-width="2"/>
+      <rect x="29" y="51" width="42" height="9" rx="3" fill="#c5d0dc" stroke="#243b53" stroke-width="2"/>
+      <rect x="29" y="66" width="42" height="9" rx="3" fill="#c5d0dc" stroke="#243b53" stroke-width="2"/>
+      <circle cx="34" cy="90" r="4.5" fill="#3ebd93" stroke="#243b53" stroke-width="2"/>
+      <circle cx="48" cy="90" r="4.5" fill="currentColor" stroke="#243b53" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 28 22">
+      <path d="M1.5 3.5 a2 2 0 0 1 2 -2 h7 l3 3 h11 a2 2 0 0 1 2 2 v12 a2 2 0 0 1 -2 2 h-21 a2 2 0 0 1 -2 -2 z" fill="#fcd34d" stroke="#243b53" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 22 26">
+      <path d="M3 1.5 h11 l5.5 5.5 v17 h-16.5 z" fill="#fff" stroke="#243b53" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 1.5 v5.5 h5.5" fill="none" stroke="#243b53" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header><div class="inner">
+  <div>
+    <div class="kicker">JavaEE入門｜補助資料</div>
+    <h1>ブラウザからのデータの入力</h1>
+    <p>フォームで入力したデータを POST で送り、サーブレットで受け取って返そう</p>
+  </div>
+  <svg class="hero" viewBox="0 0 300 110" aria-hidden="true">
+    <use href="#i-pc" x="0" y="18" width="88" height="74" color="#60a5fa"/>
+    <path d="M96 40 h104" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+    <path d="M192 32 l12 8 l-12 8" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="148" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#93c5fd">POST: Movie=…</text>
+    <path d="M200 72 h-104" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M104 64 l-12 8 l12 8" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="148" y="94" text-anchor="middle" font-size="12" font-weight="bold" fill="#fdba74">あなたの回答</text>
+    <use href="#i-server" x="212" y="6" width="80" height="96" color="#94a3b8"/>
+  </svg>
+</div></header>
+
+<nav><div class="inner">
+  <a href="index.html" class="home">← 一覧</a>
+  <a href="#s1">1. 完成イメージ</a>
+  <a href="#s2">2. ファイル構成</a>
+  <a href="#s3">3. web.xml</a>
+  <a href="#s4">4. GET と POST</a>
+  <a href="#s5">5. データの受け取り</a>
+  <a href="#s6">6. 文字化け対策（補足）</a>
+  <a href="#s7">7. 作って動かそう</a>
+  <a href="#s8">8. 確認問題</a>
+</div></nav>
+
+<main>
+
+<!-- ================= ゴール ================= -->
+<section id="s0">
+  <h2><span class="no">★</span>この授業のゴール</h2>
+  <p class="lead">テキスト p.46〜52「ブラウザからのデータの入力」を、授業シート 6・7 の 2 コマで学びます。</p>
+  <ul class="goals">
+    <li><span class="gi">🗂️</span><span class="when">web.xml</span>サーブレットを登録する <b>servlet 要素</b>と、URL と結びつける <b>servlet-mapping 要素</b>の役割を説明できる</li>
+    <li><span class="gi">📨</span><span class="when">GET と POST</span>ブラウザからデータを送る <b>2 つの方法</b>の違いと、<b>form タグ</b>の method・action 属性が分かる</li>
+    <li><span class="gi">📥</span><span class="when">データの受け取り</span>フォームの <b>name</b> と <b>getParameter</b> の関係を理解し、入力した内容を表示するサーブレットを動かせる</li>
+  </ul>
+
+  <h3>最初に覚えたい言葉</h3>
+  <dl class="terms">
+    <dt>デプロイメント・ディスクリプタ</dt><dd>Web アプリの構成要素（サーブレットなど）を登録する設定ファイル。実際のファイル名は <b>web.xml</b> で、<b>WEB-INF</b> フォルダに置く</dd>
+    <dt>パラメータ</dt><dd>ブラウザからサーバへ送られる「<b>名前＝値</b>」の組。例：<code>Movie=スター・ウォーズ</code></dd>
+    <dt>GET メソッド</dt><dd>データを <b>URL のパラメータ</b>（<code>?</code> の後ろ）として送る方法</dd>
+    <dt>POST メソッド</dt><dd>データを Request の<b>メッセージボディ</b>に入れて送る方法。アドレス欄にデータが出ない</dd>
+    <dt>form タグ</dt><dd>入力フォームを作る HTML のタグ。<b>method</b> 属性で GET か POST かを、<b>action</b> 属性で送り先を指定する</dd>
+    <dt>getParameter</dt><dd>Request から、<b>パラメータ名</b>を指定して値を取り出すメソッド</dd>
+    <dt>URL エンコード</dt><dd>ひらがなや漢字などのマルチバイト文字を <code>%E3%82%B9</code> のような形に変換して送る処理。受け取る側で元に戻すことを <b>URL デコード</b>という</dd>
+  </dl>
+</section>
+
+<!-- ================= 1 ================= -->
+<section id="s1">
+  <h2><span class="no">1</span>完成イメージ</h2>
+  <p class="lead">今回作るのは「好きな映画アンケート」です。フォームに入力して［送信］を押すと、サーブレットが回答を表示します。</p>
+
+  <div class="shots">
+    <div>
+      <p class="shotcap a">① enquete.html（入力フォーム）</p>
+      <div class="browser"><div class="bar"><i></i><i></i><i></i><span>localhost:8080/myapps/enquete.html</span></div>
+        <img src="data:image/png;base64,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" alt="enquete.html の画面。見出し「サーブレットへのデータ送信」、好きな映画の入力欄にスター・ウォーズ、ジャンルのチェックボックス7つのうち SF・ファンタジーにチェック、送信ボタン" width="560" height="425"></div>
+    </div>
+    <div class="arrow">➜<small>送信</small></div>
+    <div>
+      <p class="shotcap b">② RequestRecv（サーブレットの結果）</p>
+      <div class="browser"><div class="bar"><i></i><i></i><i></i><span>localhost:8080/myapps/RequestRecv</span></div>
+        <img src="data:image/png;base64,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" alt="結果画面。見出し「あなたの回答」、本文「好きな映画はスター・ウォーズですね。 ジャンルはSF・ファンタジーですね。」" width="600" height="118"></div>
+    </div>
+  </div>
+
+  <div class="point">💡 <b>アドレス欄に注目</b>
+    <p>結果画面の URL は <code>localhost:8080/myapps/RequestRecv</code> だけで、入力した「スター・ウォーズ」は<b>どこにも出ていません</b>。今回はデータを <b>POST</b> で送っているからです（4 章）。</p>
+  </div>
+
+  <h3>テキストとこの授業の違い</h3>
+  <p>テキストは Tomcat 8・シフト JIS 向けの「好きなヒーロー」アンケートです。この授業では Tomcat 10・UTF-8 で「好きな映画」アンケートを作ります。</p>
+  <div class="tw"><table>
+    <tr><th></th><th>テキスト（p.49〜51）</th><th>この授業</th></tr>
+    <tr><td>サーブレット</td><td><code>RequestRecv</code></td><td><code>RequestRecv</code>（テキストと同じ）</td></tr>
+    <tr><td>テキスト入力の name</td><td><code>Hero</code>（好きなヒーロー）</td><td><code>Movie</code>（好きな映画）</td></tr>
+    <tr><td>チェックボックスの name</td><td><code>Genre</code>（ウルトラマン など 5 つ）</td><td><code>Genre</code>（アクション・アドベンチャー など 7 つ）</td></tr>
+    <tr><td>文字コード</td><td>シフト JIS（<code>sjis</code>）</td><td><b>UTF-8</b></td></tr>
+    <tr><td>文字コードの変換（getBytes）</td><td>必要</td><td><b>不要</b>（6 章で補足）</td></tr>
+  </table></div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="s2">
+  <h2><span class="no">2</span>ファイル構成</h2>
+  <p class="lead">今回使うファイルは 3 つです。それぞれ<b>置く場所が決まっています</b>。</p>
+
+<div class="illust">
+<svg viewBox="0 0 960 445" role="img" aria-label="myapps フォルダの直下に enquete.html と WEB-INF フォルダ。WEB-INF の中に web.xml と classes フォルダ。classes の中に RequestRecv.java と RequestRecv.class。">
+  <!-- 公開・非公開の背景 -->
+  <rect x="96" y="128" width="854" height="44" rx="8" fill="#e3f6ef"/>
+  <rect x="96" y="183" width="854" height="252" rx="10" fill="#fde8ee" stroke="#be123c" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+  <!-- 枝 -->
+  <g stroke="#9fb3c8" stroke-width="2" fill="none">
+    <path d="M34 52 V95 H58"/>
+    <path d="M74 107 V205 H108"/>
+    <path d="M74 150 H108"/>
+    <path d="M124 217 V315 H158"/>
+    <path d="M124 260 H158"/>
+    <path d="M174 327 V410 H208"/>
+    <path d="M174 365 H208"/>
+  </g>
+
+  <!-- 行 -->
+  <use href="#i-folder" x="20" y="29" width="28" height="22"/>
+  <text x="56" y="46" font-size="15" class="mono" fill="#52606d">C:\tomcat10\webapps</text>
+
+  <use href="#i-folder" x="60" y="84" width="28" height="22"/>
+  <text x="96" y="101" font-size="16" font-weight="bold" class="mono" fill="#1f2933">myapps</text>
+  <text x="470" y="101" font-size="14" fill="#52606d">Web アプリのフォルダ（URL の <tspan class="mono" font-weight="bold" fill="#1f2933">/myapps</tspan>）</text>
+
+  <use href="#i-file" x="112" y="137" width="22" height="26"/>
+  <text x="142" y="156" font-size="16" font-weight="bold" class="mono" fill="#2563eb">enquete.html</text>
+  <rect x="300" y="140" width="56" height="22" rx="11" fill="#059669"/>
+  <text x="328" y="156" font-size="12.5" font-weight="bold" fill="#fff" text-anchor="middle">公開</text>
+  <text x="470" y="156" font-size="14" fill="#1f2933">入力フォーム。ブラウザから<tspan font-weight="bold">直接開く</tspan></text>
+
+  <use href="#i-folder" x="110" y="194" width="28" height="22"/>
+  <text x="146" y="211" font-size="16" font-weight="bold" class="mono" fill="#1f2933">WEB-INF</text>
+  <rect x="300" y="195" width="68" height="22" rx="11" fill="#be123c"/>
+  <text x="334" y="211" font-size="12.5" font-weight="bold" fill="#fff" text-anchor="middle">非公開</text>
+  <text x="470" y="211" font-size="14" fill="#1f2933">中のファイルはブラウザから<tspan font-weight="bold">直接は開けない</tspan></text>
+
+  <use href="#i-file" x="162" y="247" width="22" height="26"/>
+  <text x="192" y="266" font-size="16" font-weight="bold" class="mono" fill="#ea580c">web.xml</text>
+  <text x="470" y="258" font-size="14" fill="#1f2933">サーブレットを登録する設定ファイル</text>
+  <text x="470" y="277" font-size="12.5" fill="#52606d">（どの URL で、どのクラスを動かすか）</text>
+
+  <use href="#i-folder" x="160" y="304" width="28" height="22"/>
+  <text x="196" y="321" font-size="16" font-weight="bold" class="mono" fill="#1f2933">classes</text>
+  <text x="470" y="321" font-size="14" fill="#1f2933">サーブレットを置くフォルダ</text>
+
+  <use href="#i-file" x="212" y="352" width="22" height="26"/>
+  <text x="242" y="371" font-size="16" font-weight="bold" class="mono" fill="#059669">RequestRecv.java</text>
+  <text x="470" y="371" font-size="14" fill="#1f2933">サーブレットのソース（<tspan font-weight="bold">UTF-8</tspan> で保存）</text>
+
+  <use href="#i-file" x="212" y="397" width="22" height="26"/>
+  <text x="242" y="416" font-size="16" font-weight="bold" class="mono" fill="#059669">RequestRecv.class</text>
+  <text x="470" y="408" font-size="14" fill="#1f2933">javac でできるファイル。Tomcat が<tspan font-weight="bold">実行する</tspan></text>
+  <path d="M410 384 v14" stroke="#059669" stroke-width="2"/>
+  <text x="418" y="396" font-size="11.5" fill="#059669" font-weight="bold">javac</text>
+</svg>
+</div>
+
+  <div class="tw"><table>
+    <tr><th>ファイル</th><th>置き場所</th><th>役割</th></tr>
+    <tr><td><code>enquete.html</code></td><td><code>C:\tomcat10\webapps\myapps</code></td><td>入力フォーム。form の <b>action</b> で送り先を <code>RequestRecv</code> に、<b>method</b> を <code>POST</code> にしている</td></tr>
+    <tr><td><code>web.xml</code></td><td><code>C:\tomcat10\webapps\myapps\WEB-INF</code></td><td>RequestRecv を登録する（3 章）。これまでの MyName などの登録の<b>下に追加</b>する</td></tr>
+    <tr><td><code>RequestRecv.java</code></td><td><code>C:\tomcat10\webapps\myapps\WEB-INF\classes</code></td><td>送られてきたデータを受け取り、回答の HTML を返すサーブレット（5 章）</td></tr>
+  </table></div>
+
+  <h3>3 つのファイルは「名前」でつながっている</h3>
+<div class="illust">
+<svg viewBox="0 0 960 200" role="img" aria-label="enquete.html の action が RequestRecv、web.xml の url-pattern が /RequestRecv、servlet-class が RequestRecv、そして RequestRecv.class が実行される">
+  <defs>
+    <marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#102a43"/></marker>
+  </defs>
+  <!-- enquete -->
+  <rect x="10" y="40" width="250" height="120" rx="12" fill="#e8f0fe" stroke="#2563eb" stroke-width="2"/>
+  <text x="26" y="68" font-size="15" font-weight="bold" fill="#2563eb" class="mono">enquete.html</text>
+  <text x="26" y="98" font-size="13" fill="#1f2933">form の送り先</text>
+  <text x="26" y="124" font-size="14" class="mono" fill="#1f2933">action="<tspan font-weight="bold" fill="#be123c">RequestRecv</tspan>"</text>
+  <text x="26" y="146" font-size="14" class="mono" fill="#1f2933">method="<tspan font-weight="bold">POST</tspan>"</text>
+
+  <path d="M262 100 H338" stroke="#102a43" stroke-width="3" marker-end="url(#ah1)"/>
+  <text x="300" y="88" font-size="11.5" text-anchor="middle" fill="#52606d">送信</text>
+
+  <!-- web.xml -->
+  <rect x="345" y="40" width="330" height="120" rx="12" fill="#fff1e6" stroke="#ea580c" stroke-width="2"/>
+  <text x="361" y="68" font-size="15" font-weight="bold" fill="#ea580c" class="mono">web.xml</text>
+  <text x="361" y="98" font-size="14" class="mono" fill="#1f2933">url-pattern  : <tspan font-weight="bold" fill="#be123c">/RequestRecv</tspan></text>
+  <text x="430" y="118" font-size="13" fill="#52606d">↓ servlet-name でたどる</text>
+  <text x="361" y="142" font-size="14" class="mono" fill="#1f2933">servlet-class: <tspan font-weight="bold" fill="#059669">RequestRecv</tspan></text>
+
+  <path d="M677 100 H753" stroke="#102a43" stroke-width="3" marker-end="url(#ah1)"/>
+  <text x="715" y="88" font-size="11.5" text-anchor="middle" fill="#52606d">実行</text>
+
+  <!-- class -->
+  <rect x="760" y="40" width="190" height="120" rx="12" fill="#e3f6ef" stroke="#059669" stroke-width="2"/>
+  <text x="776" y="68" font-size="15" font-weight="bold" fill="#059669" class="mono">classes フォルダ</text>
+  <text x="776" y="110" font-size="14" class="mono" fill="#1f2933"><tspan font-weight="bold" fill="#059669">RequestRecv</tspan>.class</text>
+  <text x="776" y="140" font-size="12.5" fill="#52606d">doPost が呼ばれる</text>
+
+  <text x="480" y="190" font-size="13" text-anchor="middle" fill="#be123c" font-weight="bold">どこか 1 か所でも名前（大文字・小文字も）が違うと動きません</text>
+</svg>
+</div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="s3">
+  <h2><span class="no">3</span>web.xml：サーブレットを登録する</h2>
+  <p class="lead">テキスト p.46〜47。web.xml は Web アプリの構成要素を登録するファイルで、<b>デプロイメント・ディスクリプタ</b>といいます。</p>
+
+  <h3>3-1. 2 つの要素と、そのつながり</h3>
+  <p>サーブレット 1 つにつき、<b>servlet 要素</b>と <b>servlet-mapping 要素</b>の 2 つを書きます。Tomcat は次の順で、動かすクラスを見つけます。</p>
+
+<div class="illust">
+<svg viewBox="0 0 960 380" role="img" aria-label="URL の /RequestRecv を servlet-mapping の url-pattern で探し、同じ servlet-name の servlet 要素をたどり、servlet-class の RequestRecv クラスを実行する">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#102a43"/></marker>
+    <marker id="ah2r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#be123c"/></marker>
+  </defs>
+
+  <!-- URL -->
+  <text x="20" y="30" font-size="13" fill="#52606d">ブラウザからのアクセス</text>
+  <rect x="20" y="40" width="520" height="38" rx="19" fill="#fff" stroke="#243b53" stroke-width="2"/>
+  <text x="40" y="65" font-size="15" class="mono" fill="#52606d">http://localhost:8080/myapps<tspan fill="#be123c" font-weight="bold">/RequestRecv</tspan></text>
+  <path d="M480 80 C 480 110, 720 100, 720 150" fill="none" stroke="#be123c" stroke-width="3" marker-end="url(#ah2r)"/>
+  <circle cx="600" cy="104" r="13" fill="#be123c"/><text x="600" y="109" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+  <text x="620" y="100" font-size="13" fill="#be123c" font-weight="bold">url-pattern が一致するものを探す</text>
+
+  <!-- servlet -->
+  <rect x="20" y="130" width="420" height="160" rx="12" fill="#fff" stroke="#059669" stroke-width="2.5"/>
+  <path d="M20 142 a12 12 0 0 1 12 -12 h396 a12 12 0 0 1 12 12 v26 h-420 z" fill="#e3f6ef"/>
+  <text x="36" y="156" font-size="15" font-weight="bold" fill="#059669" class="mono">&lt;servlet&gt;</text>
+  <text x="150" y="156" font-size="13" fill="#059669">サーブレットを登録する</text>
+  <rect x="36" y="180" width="388" height="40" rx="6" fill="#f0f4f8"/>
+  <text x="48" y="205" font-size="14" class="mono" fill="#52606d">servlet-name</text>
+  <text x="196" y="205" font-size="15" class="mono" font-weight="bold" fill="#9333ea">RequestRecv</text>
+  <text x="318" y="205" font-size="12" fill="#52606d">識別名</text>
+  <rect x="36" y="232" width="388" height="40" rx="6" fill="#f0f4f8"/>
+  <text x="48" y="257" font-size="14" class="mono" fill="#52606d">servlet-class</text>
+  <text x="196" y="257" font-size="15" class="mono" font-weight="bold" fill="#059669">RequestRecv</text>
+  <text x="318" y="257" font-size="12" fill="#52606d">実際のクラス名</text>
+
+  <!-- mapping -->
+  <rect x="520" y="150" width="420" height="140" rx="12" fill="#fff" stroke="#ea580c" stroke-width="2.5"/>
+  <path d="M520 162 a12 12 0 0 1 12 -12 h396 a12 12 0 0 1 12 12 v26 h-420 z" fill="#fff1e6"/>
+  <text x="536" y="176" font-size="15" font-weight="bold" fill="#ea580c" class="mono">&lt;servlet-mapping&gt;</text>
+  <text x="712" y="176" font-size="13" fill="#ea580c">URL と結びつける</text>
+  <rect x="536" y="196" width="388" height="36" rx="6" fill="#fde8ee"/>
+  <text x="548" y="219" font-size="14" class="mono" fill="#52606d">url-pattern</text>
+  <text x="696" y="219" font-size="15" class="mono" font-weight="bold" fill="#be123c">/RequestRecv</text>
+  <text x="836" y="219" font-size="12" fill="#52606d">/ から書く</text>
+  <rect x="536" y="242" width="388" height="36" rx="6" fill="#f0f4f8"/>
+  <text x="548" y="265" font-size="14" class="mono" fill="#52606d">servlet-name</text>
+  <text x="696" y="265" font-size="15" class="mono" font-weight="bold" fill="#9333ea">RequestRecv</text>
+
+  <!-- 2: servlet-name link -->
+  <path d="M534 260 C 480 260, 490 200, 428 200" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#ah2)"/>
+  <circle cx="478" cy="232" r="13" fill="#9333ea"/><text x="478" y="237" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+  <text x="478" y="312" font-size="13" fill="#9333ea" font-weight="bold" text-anchor="middle">同じ servlet-name をたどる</text>
+
+  <!-- 3: class -->
+  <path d="M230 292 V330" stroke="#059669" stroke-width="3" marker-end="url(#ah2)"/>
+  <circle cx="206" cy="312" r="13" fill="#059669"/><text x="206" y="317" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+  <rect x="20" y="334" width="420" height="38" rx="19" fill="#e3f6ef" stroke="#059669" stroke-width="2"/>
+  <text x="230" y="359" font-size="14" text-anchor="middle" fill="#1f2933">classes の <tspan class="mono" font-weight="bold" fill="#059669">RequestRecv.class</tspan> を実行</text>
+</svg>
+</div>
+
+  <div class="tw"><table>
+    <tr><th>要素</th><th>書く場所</th><th>役割</th></tr>
+    <tr><td><code>servlet</code></td><td>web-app の中</td><td>サーブレットを登録する</td></tr>
+    <tr><td><code>servlet-mapping</code></td><td>web-app の中</td><td>サーブレットと URL を結びつける</td></tr>
+    <tr><td><code>servlet-name</code></td><td>両方の中</td><td>サーブレットの<b>識別名</b>。servlet と servlet-mapping を結ぶので、<b>2 か所とも同じ名前</b>にする</td></tr>
+    <tr><td><code>servlet-class</code></td><td>servlet の中</td><td>classes フォルダにある<b>実際のクラス名</b>（<code>.class</code> は付けない）</td></tr>
+    <tr><td><code>url-pattern</code></td><td>servlet-mapping の中</td><td>サーブレットに結びつける URL。<b>必ず <code>/</code> から書き始める</b></td></tr>
+  </table></div>
+
+  <div class="note">📝 <b>識別名とクラス名は、違う名前でもよい</b>
+    <p>テキスト p.46 では、識別名が <code>myname</code>、クラス名が <code>MyName</code> になっています。この授業ではわかりやすいように、識別名・クラス名・URL をすべて <code>RequestRecv</code> にそろえています。</p>
+  </div>
+
+  <h3>3-2. サーブレットが増えたら「列記」する</h3>
+  <p>同じ myapps の中にサーブレットが複数あるときは、servlet 要素と servlet-mapping 要素を<b>サーブレットごとに並べて書きます</b>（p.47）。今回は、これまでの登録の<b>下に RequestRecv の分を追加</b>します。</p>
+<div class="tree">web.xml（myapps\WEB-INF）
+ └ web-app
+     ├ servlet ＋ servlet-mapping … MyName       <span class="c">← これまでの授業</span>
+     └ <span class="new">servlet ＋ servlet-mapping … RequestRecv  ← ★ 今回追加</span></div>
+
+  <div class="caution">⚠️ <b>注意：テキストの web.xml の 1〜6 行目は Tomcat 8 用</b>
+    <p>テキスト p.46 の <code>&lt;?xml … encoding="ISO-8859-1"?&gt;</code> や <code>xmlns.jcp.org</code>、<code>version="3.1"</code> は古い形式です。<b>web-app タグの部分は書き換えず</b>、今使っている web.xml の最初の数行をそのまま使ってください。</p>
+  </div>
+  <div class="caution big"><b class="head">🔁 web.xml やサーブレットを書き換えたら、必ず Tomcat を再起動！</b>
+    <p>web.xml は Tomcat の<b>起動時に 1 回だけ読み込まれます</b>。サーブレットも、Tomcat が<b>一度読み込んだものを使い続けます</b>。どちらも、起動したあとに書き換えたりコンパイルし直したりしても、<b>再起動するまで新しい内容は使われません</b>。</p>
+    <p>再起動を忘れると、RequestRecv を登録したのに <b>404 エラー</b>になったり、サーブレットを直したのに<b>表示が前のまま</b>だったりします。</p>
+    <div class="flowline"><b class="lbl">web.xml を直したとき</b><span>上書き保存</span><i>➜</i><span>shutdown.bat</span><i>➜</i><span>startup.bat</span><i>➜</i><span>ブラウザで確認</span></div>
+    <div class="flowline"><b class="lbl">サーブレットを直したとき</b><span>上書き保存</span><i>➜</i><span>javac でコンパイル</span><i>➜</i><span>shutdown.bat</span><i>➜</i><span>startup.bat</span><i>➜</i><span>ブラウザで確認</span></div>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="s4">
+  <h2><span class="no">4</span>ブラウザからデータを送る 2 つの方法</h2>
+  <p class="lead">テキスト p.48〜49。データの送り方には GET と POST の 2 通りがあります。</p>
+
+  <div class="flow">
+    <div class="fcard req">
+      <div class="hd">① GET メソッド</div>
+      <div class="dirtx">データを <b>URL のパラメータ</b>として送る</div>
+<pre style="margin:0;font-size:12.5px"><code><span class="c-req">GET /myapps/RequestRecv<span class="c-key">?Movie=…&amp;Genre=…</span> HTTP/1.1</span>
+<span class="c-req">Host: localhost:8080</span>
+<span class="c-dim">（空行）</span>
+<span class="c-dim">（メッセージボディなし）</span></code></pre>
+      <ul>
+        <li>アドレス欄にデータが<b>見える</b></li>
+        <li>アドレス欄に<b>直接入力しても</b>送れる</li>
+        <li>サーブレットでは <b>doGet</b> が呼ばれる</li>
+      </ul>
+    </div>
+    <div class="fcard resp">
+      <div class="hd">② POST メソッド（今回はこちら）</div>
+      <div class="dirtx">データを Request の <b>メッセージボディ</b>に入れて送る</div>
+<pre style="margin:0;font-size:12.5px"><code><span class="c-res">POST /myapps/RequestRecv HTTP/1.1</span>
+<span class="c-res">Host: localhost:8080</span>
+<span class="c-dim">（空行）</span>
+<span class="c-key">Movie=…&amp;Genre=…</span></code></pre>
+      <ul>
+        <li>アドレス欄にデータが<b>出ない</b></li>
+        <li><b>フォームからしか</b>送れない</li>
+        <li>サーブレットでは <b>doPost</b> が呼ばれる</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>4-1. URL パラメータの書き方（GET）</h3>
+  <p>Google の検索結果の URL のように、<code>?</code> の後ろが<b>サーバに送られるデータ</b>です。</p>
+  <div class="url">
+    <span class="addr">http://localhost:8080/myapps/RequestRecv<i>アドレス</i></span>
+    <span class="sep">?<i>ここから</i></span>
+    <span class="p1">Movie=Alien<i>パラメータ名＝値</i></span>
+    <span class="sep">&amp;<i>区切り</i></span>
+    <span class="p2">Genre=Horror<i>パラメータ名＝値</i></span>
+  </div>
+  <ul>
+    <li>パラメータの始まりには <b><code>?</code></b>、パラメータどうしの区切りには <b><code>&amp;</code></b> を使います。</li>
+    <li>日本語などのマルチバイト文字は、そのままでは送れないので <b>URL エンコード</b>されます。たとえば「スター・ウォーズ」は次のようになります。</li>
+  </ul>
+<div class="tree"> <span class="rq">スター・ウォーズ</span>
+   │ URL エンコード（送る側）
+   ▼
+ <span class="c">%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%82%BA</span>
+   │ URL デコード（受け取るサーブレットの側。Tomcat が自動で行う）
+   ▼
+ <span class="rq">スター・ウォーズ</span></div>
+  <p style="font-size:13.5px;color:var(--sub)">POST でも、メッセージボディの中身は同じように URL エンコードされて届きます。</p>
+
+  <h3>4-2. form タグの method と action</h3>
+<div class="tree"> &lt;form <span class="rs">action</span>="<span class="hl">RequestRecv</span>" <span class="rs">method</span>="<span class="hl">POST</span>"&gt;
+          │                    │
+          │                    └ GET か POST か（送り方）
+          └ Request の送り先（web.xml の url-pattern と同じ名前）</div>
+  <p>enquete.html は <code>http://localhost:8080/myapps/</code> にあるので、<code>action="RequestRecv"</code> の送り先は <code>http://localhost:8080/myapps/RequestRecv</code> になります。</p>
+
+  <div class="caution">⚠️ <b>注意：RequestRecv はアドレス欄から直接開けない</b>
+    <p>RequestRecv には <b>doPost しか書いていません</b>。アドレス欄に <code>http://localhost:8080/myapps/RequestRecv</code> と直接入力すると GET で送られるため、<b>405 エラー</b>（そのメソッドは使えません）になります。必ず <b>enquete.html から送信</b>してください。</p>
+  </div>
+
+  <div class="note">📝 <b>テキスト p.49「GET メソッドにおける日本語処理」について</b>
+    <p>テキストには、GET で日本語を送るには server.xml の設定が必要とあります。これは古い Tomcat の話で、Tomcat 10 では GET の URL も UTF-8 で読み取られます。今回はテキストと同じく <b>POST</b> を使います。</p>
+  </div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="s5">
+  <h2><span class="no">5</span>サーブレットによるデータの受け取り</h2>
+  <p class="lead">テキスト p.50〜51。フォームに入力したデータが、どうやってサーブレットの変数に入るのかを見ていきます。</p>
+
+  <h3>5-1. データの流れ</h3>
+<div class="illust">
+<svg viewBox="0 0 960 530" role="img" aria-label="フォームの Movie と Genre の値が POST で送られ、request の中に名前と値の組で入る。サーブレットは getParameter に名前を指定して値を取り出し、HTML を作ってブラウザに返す。">
+  <defs>
+    <marker id="a-req" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker>
+    <marker id="a-resp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ea580c"/></marker>
+    <marker id="a-mv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker>
+    <marker id="a-gn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9333ea"/></marker>
+  </defs>
+
+  <!-- ===== ① フォーム ===== -->
+  <text x="10" y="26" font-size="14" font-weight="bold" fill="#2563eb">① 入力して送信（enquete.html）</text>
+  <rect x="10" y="38" width="290" height="290" rx="10" fill="#fff" stroke="#243b53" stroke-width="2.5"/>
+  <path d="M10 48 a10 10 0 0 1 10 -10 h270 a10 10 0 0 1 10 10 v14 h-290 z" fill="#dfe6ee"/>
+  <circle cx="24" cy="50" r="4" fill="#f87171"/><circle cx="36" cy="50" r="4" fill="#fbbf24"/><circle cx="48" cy="50" r="4" fill="#34d399"/>
+  <rect x="58" y="43" width="232" height="14" rx="7" fill="#fff"/>
+  <text x="66" y="54" font-size="9.5" fill="#52606d" class="mono">localhost:8080/myapps/enquete.html</text>
+
+  <text x="24" y="90" font-size="13" fill="#1f2933">好きな映画は？</text>
+  <rect x="24" y="98" width="190" height="24" rx="3" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+  <text x="32" y="115" font-size="13" fill="#1f2933">スター・ウォーズ</text>
+  <rect x="24" y="128" width="104" height="20" rx="10" fill="#e8f0fe"/>
+  <text x="76" y="142" font-size="11.5" text-anchor="middle" fill="#2563eb" font-weight="bold" class="mono">name="Movie"</text>
+
+  <text x="24" y="176" font-size="13" fill="#1f2933">ジャンルは？</text>
+  <rect x="24" y="186" width="11" height="11" rx="2" fill="#fff" stroke="#52606d" stroke-width="1.3"/>
+  <text x="42" y="196" font-size="12" fill="#52606d">ドラマ・ヒューマンドラマ</text>
+  <rect x="24" y="206" width="11" height="11" rx="2" fill="#9333ea" stroke="#9333ea" stroke-width="1.3"/>
+  <path d="M26.5 211.5 l2.5 2.5 l4.5 -5" fill="none" stroke="#fff" stroke-width="1.8"/>
+  <text x="42" y="216" font-size="12.5" fill="#1f2933" font-weight="bold">SF・ファンタジー</text>
+  <rect x="24" y="226" width="11" height="11" rx="2" fill="#fff" stroke="#52606d" stroke-width="1.3"/>
+  <text x="42" y="236" font-size="12" fill="#52606d">コメディ　…（全部で 7 つ）</text>
+  <rect x="24" y="246" width="104" height="20" rx="10" fill="#f3e8ff"/>
+  <text x="76" y="260" font-size="11.5" text-anchor="middle" fill="#9333ea" font-weight="bold" class="mono">name="Genre"</text>
+
+  <rect x="224" y="288" width="58" height="26" rx="5" fill="#e8f0fe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="253" y="306" font-size="12.5" text-anchor="middle" fill="#2563eb" font-weight="bold">送信</text>
+  <path d="M266 310 l8 -8 l3 9 z" fill="#102a43"/>
+
+  <!-- ===== ② POST ===== -->
+  <path d="M302 180 H372" stroke="#2563eb" stroke-width="4" marker-end="url(#a-req)"/>
+  <text x="337" y="166" font-size="13" font-weight="bold" text-anchor="middle" fill="#2563eb">② POST</text>
+  <text x="337" y="202" font-size="11" text-anchor="middle" fill="#52606d">メッセージ</text>
+  <text x="337" y="216" font-size="11" text-anchor="middle" fill="#52606d">ボディで</text>
+
+  <!-- ===== ③ request ===== -->
+  <text x="380" y="26" font-size="14" font-weight="bold" fill="#102a43">③ request に入って届く</text>
+  <rect x="380" y="38" width="250" height="290" rx="12" fill="#eef1f5" stroke="#475569" stroke-width="2"/>
+  <text x="396" y="64" font-size="13" font-weight="bold" fill="#102a43" class="mono">request</text>
+  <text x="396" y="82" font-size="11" fill="#52606d" class="mono">（HttpServletRequest 型）</text>
+  <text x="396" y="108" font-size="10.5" fill="#52606d">届いたメッセージボディ：</text>
+  <text x="396" y="126" font-size="11.5" fill="#1f2933" class="mono"><tspan fill="#2563eb">Movie=スター・ウォーズ</tspan></text>
+  <text x="396" y="142" font-size="11.5" fill="#1f2933" class="mono"><tspan fill="#9333ea">&amp;Genre=SF・ファンタジー</tspan></text>
+  <text x="505" y="168" font-size="11" text-anchor="middle" fill="#52606d">▼ Tomcat が「名前」ごとに整理</text>
+  <!-- table -->
+  <rect x="396" y="180" width="218" height="28" fill="#dfe6ee"/>
+  <text x="434" y="199" font-size="12" font-weight="bold" text-anchor="middle" fill="#102a43">名前</text>
+  <text x="540" y="199" font-size="12" font-weight="bold" text-anchor="middle" fill="#102a43">値</text>
+  <rect x="396" y="208" width="218" height="40" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+  <line x1="472" y1="208" x2="472" y2="248" stroke="#d9e2ec" stroke-width="1.5"/>
+  <text x="434" y="233" font-size="13" font-weight="bold" text-anchor="middle" fill="#2563eb" class="mono">Movie</text>
+  <text x="543" y="233" font-size="12.5" text-anchor="middle" fill="#1f2933">スター・ウォーズ</text>
+  <rect x="396" y="254" width="218" height="40" fill="#fff" stroke="#9333ea" stroke-width="2"/>
+  <line x1="472" y1="254" x2="472" y2="294" stroke="#d9e2ec" stroke-width="1.5"/>
+  <text x="434" y="279" font-size="13" font-weight="bold" text-anchor="middle" fill="#9333ea" class="mono">Genre</text>
+  <text x="543" y="279" font-size="12.5" text-anchor="middle" fill="#1f2933">SF・ファンタジー</text>
+  <text x="505" y="316" font-size="11" text-anchor="middle" fill="#52606d">name が「引き出しのラベル」になる</text>
+
+  <!-- ===== ④ servlet ===== -->
+  <text x="690" y="26" font-size="14" font-weight="bold" fill="#059669">④ サーブレットが取り出す</text>
+  <rect x="690" y="38" width="260" height="290" rx="12" fill="#fff" stroke="#059669" stroke-width="2.5"/>
+  <path d="M690 50 a12 12 0 0 1 12 -12 h236 a12 12 0 0 1 12 12 v22 h-260 z" fill="#e3f6ef"/>
+  <text x="704" y="64" font-size="12.5" font-weight="bold" fill="#059669">RequestRecv の doPost</text>
+
+  <text x="704" y="104" font-size="12" fill="#1f2933" class="mono">request.getParameter(</text>
+  <text x="716" y="122" font-size="12.5" fill="#2563eb" class="mono" font-weight="bold">"Movie"</text>
+  <text x="776" y="122" font-size="12" fill="#1f2933" class="mono">)</text>
+  <rect x="704" y="132" width="232" height="26" rx="13" fill="#e8f0fe"/>
+  <text x="716" y="150" font-size="12" fill="#2563eb" font-weight="bold">→ 変数 title に「スター・ウォーズ」</text>
+
+  <text x="704" y="190" font-size="12" fill="#1f2933" class="mono">request.getParameter(</text>
+  <text x="716" y="208" font-size="12.5" fill="#9333ea" class="mono" font-weight="bold">"Genre"</text>
+  <text x="776" y="208" font-size="12" fill="#1f2933" class="mono">)</text>
+  <rect x="704" y="218" width="232" height="26" rx="13" fill="#f3e8ff"/>
+  <text x="716" y="236" font-size="12" fill="#9333ea" font-weight="bold">→ 変数 genre に「SF・ファンタジー」</text>
+
+  <line x1="704" y1="262" x2="936" y2="262" stroke="#d9e2ec" stroke-width="1.5"/>
+  <text x="704" y="286" font-size="12" fill="#1f2933">変数を文章に入れて、</text>
+  <text x="704" y="306" font-size="12" fill="#1f2933"><tspan class="mono">out.println</tspan> で HTML を作る</text>
+
+  <!-- 取り出し矢印 -->
+  <path d="M616 228 C 650 228, 650 112, 690 112" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#a-mv)"/>
+  <path d="M616 274 C 652 274, 652 198, 690 198" fill="none" stroke="#9333ea" stroke-width="3" marker-end="url(#a-gn)"/>
+
+  <!-- ===== ⑤ Response ===== -->
+  <path d="M820 330 V440 H566" fill="none" stroke="#ea580c" stroke-width="4" marker-end="url(#a-resp)"/>
+  <text x="700" y="428" font-size="13" font-weight="bold" text-anchor="middle" fill="#ea580c">⑤ Response（できた HTML）</text>
+
+  <!-- ===== ⑥ 結果 ===== -->
+  <text x="10" y="372" font-size="14" font-weight="bold" fill="#ea580c">⑥ ブラウザに結果を表示</text>
+  <rect x="10" y="384" width="550" height="136" rx="10" fill="#fff" stroke="#243b53" stroke-width="2.5"/>
+  <path d="M10 394 a10 10 0 0 1 10 -10 h530 a10 10 0 0 1 10 10 v14 h-550 z" fill="#dfe6ee"/>
+  <circle cx="24" cy="396" r="4" fill="#f87171"/><circle cx="36" cy="396" r="4" fill="#fbbf24"/><circle cx="48" cy="396" r="4" fill="#34d399"/>
+  <rect x="58" y="389" width="240" height="14" rx="7" fill="#fff"/>
+  <text x="66" y="400" font-size="9.5" fill="#52606d" class="mono">localhost:8080/myapps/RequestRecv</text>
+  <text x="26" y="440" font-size="19" font-weight="bold" fill="#1f2933">あなたの回答</text>
+  <text x="26" y="472" font-size="14" fill="#1f2933">好きな映画は<tspan fill="#2563eb" font-weight="bold">スター・ウォーズ</tspan>ですね。</text>
+  <text x="26" y="500" font-size="14" fill="#1f2933">ジャンルは<tspan fill="#9333ea" font-weight="bold">SF・ファンタジー</tspan>ですね。</text>
+</svg>
+</div>
+
+  <h3>5-2. name 属性と getParameter は「同じ名前」</h3>
+<div class="tree">  <span class="c">HTML 側（enquete.html）</span>                <span class="c">Java 側（RequestRecv.java）</span>
+  name="<span class="rq">Movie</span>"   ─────────────→   request.getParameter("<span class="rq">Movie</span>")
+  name="<span style="color:var(--gn);font-weight:bold">Genre</span>"   ─────────────→   request.getParameter("<span style="color:var(--gn);font-weight:bold">Genre</span>")
+                <span class="c">└──── 同じ名前にする（大文字・小文字も同じ）────┘</span></div>
+  <ul>
+    <li>フォームの部品は、送信すると <b>name＝入力した値</b> の組になって届きます。</li>
+    <li><code>getParameter</code> の引数に<b>パラメータ名</b>（= name に書いた名前）を指定すると、その値が <b>String</b> で返ってきます。</li>
+    <li><code>getParameter</code> は、doPost の引数 <code>request</code>（<b>HttpServletRequest</b> 型）が持っているメソッドです。届いた情報は request から取り出す、と覚えましょう。</li>
+  </ul>
+
+  <div class="caution">⚠️ <b>注意：名前が違うと null になる</b>
+    <p>HTML は <code>name="Movie"</code> なのに Java で <code>getParameter("movie")</code>（小文字）と書くと、値は取れずに <b><code>null</code></b> になります。画面には「好きな映画は<b>null</b>ですね。」と表示されます。</p>
+  </div>
+
+  <h3>5-3. 返すほう：Response の準備</h3>
+  <div class="tw"><table>
+    <tr><th>使うメソッド</th><th>意味</th></tr>
+    <tr><td><code>response.setContentType("text/html")</code></td><td>返すデータは <b>HTML</b> だとブラウザに伝える。<b>HttpServletResponse</b> のメソッド</td></tr>
+    <tr><td><code>response.setCharacterEncoding("UTF-8")</code></td><td>返す HTML の文字コードは <b>UTF-8</b> だと伝える（テキストは <code>"SJIS"</code>）</td></tr>
+    <tr><td><code>response.getWriter()</code></td><td>ブラウザへ文字を書き出すための <b>PrintWriter</b> を受け取る。<code>out.println</code> で書いた行が HTML になる</td></tr>
+  </table></div>
+
+  <h3>5-4. チェックボックスを 2 つ以上選ぶと？</h3>
+  <p>ジャンルのチェックボックスは、7 つとも同じ <code>name="Genre"</code> です。2 つ選んで送ると、<code>Genre</code> という名前の値が <b>2 つ</b>届きます。</p>
+<div class="tree"> 送られるデータ：  Movie=スター・ウォーズ &amp; <span style="color:var(--gn);font-weight:bold">Genre=SF・ファンタジー</span> &amp; <span style="color:var(--gn);font-weight:bold">Genre=コメディ</span>
+
+ getParameter("Genre")  →  <span class="hl">SF・ファンタジー</span>    <span class="c">← 1 つ目だけ。コメディは表示されない</span></div>
+  <ul>
+    <li><code>getParameter</code> は値を<b>1 つだけ</b>返します。同じ名前の値が複数あるときは<b>最初の 1 つ</b>です。</li>
+    <li>1 つも選ばずに送ると、<code>Genre</code> は送られないので「ジャンルは<b>null</b>ですね。」になります。</li>
+  </ul>
+  <div class="point">💡 <b>全部受け取りたいときは</b>
+    <p>「サーブレットを動かそう」の課題で使った <code>getParameterValues</code> を使うと、選んだ値を<b>配列（String[]）</b>でまとめて受け取れます。</p>
+  </div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="s6">
+  <h2><span class="no">6</span>文字化け対策（getBytes）<span class="opt">補足</span></h2>
+  <p class="lead">テキスト p.50〜51 の getBytes メソッドについて。<b>この授業ではすべて UTF-8 で書くので、getBytes は使いません</b>。ただ、テキストと授業シートに出てくるので、何をしているのかは知っておきましょう。</p>
+
+  <h3>6-1. テキストではなぜ必要だったのか</h3>
+  <p>テキストは、HTML もサーブレットの出力も<b>シフト JIS</b>（SJIS）で作っています。ところが、当時の Tomcat の <code>getParameter</code> は、届いたデータを <b>ISO8859_1</b>（英語用の文字コード）として読んでいました。そのため、日本語が<b>文字化け</b>します。</p>
+<div class="tree"> ブラウザで入力  「<span class="rq">ス</span>」  →  シフト JIS のバイト <b>83 58</b> で送信
+                         │
+   getParameter      ISO8859_1 として読む → 「<span class="ng">?X</span>」 <span class="c">← 文字化け</span>
+                         │
+   <span class="rs">getBytes("ISO8859_1")</span>  ISO8859_1 で戻す → 元のバイト <b>83 58</b>
+                         │
+   <span class="rs">new String(…, "SJIS")</span>  シフト JIS として読み直す → 「<span class="rq">ス</span>」 <span class="c">← 元どおり</span></div>
+  <p>つまりテキストの getBytes は、<span class="word">間違った文字コードで読まれた文字列を、いったんバイトに戻して正しい文字コードで読み直す</span>ための処理です。授業シートの「getBytes メソッドで文字コードを変換します」はこのことです。</p>
+
+  <h3>6-2. この授業ではなぜ不要なのか</h3>
+  <p>この授業では、入力から出力まで<b>すべて UTF-8</b> にそろえています。</p>
+<div class="tree"> enquete.html       &lt;meta charset="UTF-8"&gt;、UTF-8 で保存     <span class="c">→ UTF-8 で送られる</span>
+ Tomcat 10          受け取ったデータを UTF-8 として読む ※      <span class="c">→ getParameter の時点で正しい日本語</span>
+ RequestRecv.java   setCharacterEncoding("UTF-8")              <span class="c">→ UTF-8 で返す</span></div>
+  <p style="font-size:13.5px;color:var(--sub)">※ Tomcat 10 の設定ファイル（<code>C:\tomcat10\conf\web.xml</code>）で、Request の文字コードが最初から UTF-8 に設定されています。</p>
+  <p>途中で文字コードが変わらないので、<b>getParameter で受け取った値をそのまま使えます</b>。</p>
+
+  <div class="caution">⚠️ <b>注意：テキストの getBytes の行をそのまま書かない</b>
+    <p>UTF-8 で正しく受け取れている文字列に <code>getBytes("ISO8859_1")</code> を使うと、日本語が「<b>?</b>」に置き換わり、逆に<b>文字化け</b>します。テキスト p.50 の 26〜29 行目は写さないでください。</p>
+  </div>
+
+  <div class="note">📝 <b>文字化けしたときに確かめること</b>
+    <p>① VS Code の右下の表示が「<b>UTF-8</b>」か（HTML と Java の両方）　② enquete.html に <code>&lt;meta charset="UTF-8"&gt;</code> があるか　③ サーブレットで <code>setCharacterEncoding("UTF-8")</code> を <code>getWriter()</code> より<b>前</b>に書いたか</p>
+  </div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="s7">
+  <h2><span class="no">7</span>作って動かそう</h2>
+  <p class="lead">テキスト p.51〜52【実行手順】を、この授業の環境に合わせた手順です。終わったらチェックを入れましょう。</p>
+
+  <div class="stephd"><span class="n">1</span>enquete.html を作る</div>
+  <ul class="check">
+    <li><label><input type="checkbox"><span><code>C:\tomcat10\webapps\myapps</code> に <code>enquete.html</code> を作り、<b>UTF-8</b> で保存した</span></label></li>
+    <li><label><input type="checkbox"><span>form の <code>action</code> が <code>RequestRecv</code>、<code>method</code> が <code>POST</code> になっている</span></label></li>
+    <li><label><input type="checkbox"><span>テキスト入力の name が <code>Movie</code>、チェックボックス 7 つの name がすべて <code>Genre</code> になっている</span></label></li>
+  </ul>
+
+  <div class="stephd"><span class="n">2</span>RequestRecv.java を作ってコンパイルする</div>
+  <ul class="check">
+    <li><label><input type="checkbox"><span><code>C:\tomcat10\webapps\myapps\WEB-INF\classes</code> に <code>RequestRecv.java</code> を作り、<b>UTF-8</b> で保存した</span></label></li>
+    <li><label><input type="checkbox"><span>コマンドプロンプトで classes フォルダに移動し、コンパイルした（エラーなし）</span></label></li>
+  </ul>
+<pre><code>cd C:\tomcat10\webapps\myapps\WEB-INF\classes
+javac -cp ".;c:\tomcat10\lib\servlet-api.jar" RequestRecv.java</code></pre>
+  <div class="note">📝 テキストは <code>-classpath c:\tomcat10\lib\servlet-api.jar</code> と書いています。この授業では「サーブレットを動かそう」と同じく <code>-cp ".;…"</code> の形で書きます。</div>
+
+  <div class="stephd"><span class="n">3</span>web.xml に登録する</div>
+  <ul class="check">
+    <li><label><input type="checkbox"><span><code>WEB-INF\web.xml</code> の、これまでの登録の下に RequestRecv の <b>servlet 要素</b>と <b>servlet-mapping 要素</b>を追加した</span></label></li>
+    <li><label><input type="checkbox"><span>url-pattern が <code>/</code> から始まっている。servlet-name が 2 か所とも同じ</span></label></li>
+  </ul>
+
+  <div class="stephd"><span class="n">4</span>Tomcat を再起動して動かす</div>
+  <ul class="check">
+    <li><label><input type="checkbox"><span><code>shutdown.bat</code> → <code>startup.bat</code> で Tomcat を再起動した</span></label></li>
+    <li><label><input type="checkbox"><span>ブラウザで <code>http://localhost:8080/myapps/enquete.html</code> を開き、入力して［送信］した</span></label></li>
+    <li><label><input type="checkbox"><span>「あなたの回答」の画面に、入力した映画とジャンルが<b>文字化けせずに</b>表示された（1 章の完成イメージと同じ）</span></label></li>
+  </ul>
+  <p class="progress" data-for="s7"></p>
+
+  <h3>うまくいかないとき</h3>
+  <div class="tw"><table>
+    <tr><th>症状</th><th>考えられる原因</th><th>直し方</th></tr>
+    <tr><td>送信すると <b>404</b>（見つかりません）</td><td>action と url-pattern の名前が違う／web.xml を直した後に再起動していない</td><td>2 章の「名前のつながり」を確認。直したら Tomcat を再起動</td></tr>
+    <tr><td><b>405</b>（メソッドが使えません）</td><td>アドレス欄に RequestRecv を直接入力した／form の method が GET になっている</td><td>enquete.html から送信する。method="POST" を確認</td></tr>
+    <tr><td><b>500</b>（サーバ内部のエラー）／クラスが見つからない</td><td>servlet-class の名前と class ファイルの名前が違う／コンパイルしていない</td><td>classes に <code>RequestRecv.class</code> があるか確認。名前のつづり（大文字・小文字も）を確認</td></tr>
+    <tr><td>「好きな映画は<b>null</b>ですね。」</td><td>name と getParameter の名前が違う（大文字・小文字も）</td><td>5-2 を確認。直したらコンパイル → 再起動</td></tr>
+    <tr><td>「ジャンルは<b>null</b>ですね。」</td><td>チェックボックスを 1 つも選んでいない</td><td>1 つ以上選んで送信（5-4）</td></tr>
+    <tr><td>日本語が<b>文字化け</b>する</td><td>UTF-8 で保存していない／getBytes の行を書いた</td><td>6 章の「確かめること」を確認</td></tr>
+    <tr><td>直したのに表示が変わらない</td><td>保存・コンパイル・再起動のどれかを忘れている</td><td>Ctrl + S → コンパイル → 再起動 → ブラウザで Ctrl + F5</td></tr>
+  </table></div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="s8">
+  <h2><span class="no">8</span>確認問題</h2>
+  <p class="lead">すべて選択問題です。正しいと思うものをクリックすると、答えと解説が表示されます。</p>
+
+  <h3>A. web.xml</h3>
+  <div class="q" data-c="2">
+    <div class="qt">A1. Web アプリのフォルダが <code>C:\tomcat10\webapps\myapps</code> のとき、web.xml を置くパスはどれですか。</div>
+    <ol class="ch"><li><button type="button"><code>C:\tomcat10\webapps\myapps</code></button></li><li><button type="button"><code>C:\tomcat10\webapps\myapps\WEB-INF\classes</code></button></li><li><button type="button"><code>C:\tomcat10\webapps\myapps\WEB-INF</code></button></li><li><button type="button"><code>C:\tomcat10\conf</code></button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>3</b>。web.xml は <b>WEB-INF の直下</b>に置きます。WEB-INF という名前は大文字・小文字も含めて決められています。classes フォルダはサーブレットのクラスファイルを置く場所です。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="1">
+    <div class="qt">A2. web.xml で、classes フォルダにある<b>実際のクラス名</b>を書く要素はどれですか。</div>
+    <ol class="ch"><li><button type="button"><code>servlet-name</code> 要素</button></li><li><button type="button"><code>servlet-class</code> 要素</button></li><li><button type="button"><code>servlet-mapping</code> 要素</button></li><li><button type="button"><code>url-pattern</code> 要素</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>2</b>。<b>servlet-class</b> には実際のクラス名を書きます。servlet-name は識別名、url-pattern は結びつける URL です。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="0">
+    <div class="qt">A3. サーブレットを <code>http://localhost:8080/myapps/answer</code> で動かしたい。url-pattern 要素に書くものはどれですか。</div>
+    <ol class="ch"><li><button type="button"><code>/answer</code></button></li><li><button type="button"><code>answer</code></button></li><li><button type="button"><code>/myapps/answer</code></button></li><li><button type="button"><code>http://localhost:8080/myapps/answer</code></button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>1</b>。url-pattern は <b><code>/</code> から書き始めます</b>。<code>/myapps</code> の部分は Web アプリのフォルダ名で決まるので、url-pattern には書きません。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="3">
+    <div class="qt">A4. servlet-mapping 要素の中の servlet-name には、何を書きますか。</div>
+    <ol class="ch"><li><button type="button">class ファイルの名前（<code>RequestRecv.class</code>）</button></li><li><button type="button">HTML ファイルの名前</button></li><li><button type="button">自由な名前（servlet 要素と違ってもよい）</button></li><li><button type="button">servlet 要素の servlet-name と同じ名前</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>4</b>。servlet-name は servlet 要素と servlet-mapping 要素を<b>結ぶ</b>ための識別名です。2 か所で<b>同じ名前</b>にしないと、URL からクラスをたどれません。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+
+  <h3>B. GET と POST、form タグ</h3>
+  <div class="q" data-c="1">
+    <div class="qt">B1. URL に「パラメータ名 x で値 5」「パラメータ名 y で値 8」を付けたい。<code>http://localhost:8080/myapps/calc</code> に続けて書くものはどれですか。</div>
+    <ol class="ch"><li><button type="button"><code>&amp;x=5?y=8</code></button></li><li><button type="button"><code>?x=5&amp;y=8</code></button></li><li><button type="button"><code>?x=5?y=8</code></button></li><li><button type="button"><code>/x=5/y=8</code></button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>2</b>。パラメータの始まりには <b><code>?</code></b>、パラメータどうしの区切りには <b><code>&amp;</code></b> を使います。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="2">
+    <div class="qt">B2. 「スター・ウォーズ」のような日本語を <code>%E3%82%B9…</code> の形に変換して送る処理を何といいますか。</div>
+    <ol class="ch"><li><button type="button">URL デコード</button></li><li><button type="button">URL コンバート</button></li><li><button type="button">URL エンコード</button></li><li><button type="button">URL マッピング</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>3</b>。送る側で変換するのが <b>URL エンコード</b>、受け取ったサーブレットの側で元に戻すのが <b>URL デコード</b>です。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="0">
+    <div class="qt">B3. POST メソッドの説明として正しいものはどれですか。</div>
+    <ol class="ch"><li><button type="button">入力データを Request のメッセージボディに入れて送る</button></li><li><button type="button">入力データを URL の <code>?</code> の後ろに付けて送る</button></li><li><button type="button">アドレス欄に直接入力して送るときに使われる</button></li><li><button type="button">サーブレットの doGet メソッドが呼ばれる</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>1</b>。POST はデータを<b>メッセージボディ</b>に入れて送るので、アドレス欄にデータが出ません。2・3・4 は GET の説明です。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="3">
+    <div class="qt">B4. RequestRecv には doPost しかありません。アドレス欄に <code>http://localhost:8080/myapps/RequestRecv</code> と直接入力すると、どうなりますか。</div>
+    <ol class="ch"><li><button type="button">空欄のアンケート結果が表示される</button></li><li><button type="button">enquete.html が表示される</button></li><li><button type="button">404 エラー（見つかりません）になる</button></li><li><button type="button">405 エラー（そのメソッドは使えません）になる</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>4</b>。アドレス欄から直接開くと <b>GET</b> で送られます。RequestRecv には doGet がないので <b>405</b> になります。サーブレット自体は見つかっているので 404 ではありません。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+
+  <h3>C. サーブレットによるデータの受け取り</h3>
+  <div class="q" data-c="0">
+    <div class="qt">C1. HTML に <code>&lt;input type="text" name="Movie"&gt;</code> があります。doPost の中で、この値を受け取るコードはどれですか。</div>
+    <ol class="ch"><li><button type="button"><code>request.getParameter("Movie")</code></button></li><li><button type="button"><code>request.getParameter("movie")</code></button></li><li><button type="button"><code>response.getParameter("Movie")</code></button></li><li><button type="button"><code>request.getParameter(Movie)</code></button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>1</b>。届いたデータは <b>request</b> から取り出します。引数には name に書いた名前を<b>文字列で、大文字・小文字も同じに</b>指定します。2 は小文字なので null になります。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="1">
+    <div class="qt">C2. enquete.html で「SF・ファンタジー」と「コメディ」の 2 つにチェックして送信しました。RequestRecv の結果はどうなりますか。</div>
+    <ol class="ch"><li><button type="button">「ジャンルはSF・ファンタジーコメディですね。」</button></li><li><button type="button">「ジャンルはSF・ファンタジーですね。」</button></li><li><button type="button">「ジャンルはコメディですね。」</button></li><li><button type="button">エラーになる</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>2</b>。<code>getParameter</code> は値を 1 つだけ返し、同じ名前の値が複数あるときは<b>最初の 1 つ</b>を返します。全部受け取るには <code>getParameterValues</code> を使います。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="3">
+    <div class="qt">C3. setContentType メソッドを持っているのはどれですか。</div>
+    <ol class="ch"><li><button type="button">HttpServlet</button></li><li><button type="button">ServletException</button></li><li><button type="button">HttpServletRequest</button></li><li><button type="button">HttpServletResponse</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>4</b>。setContentType は、ブラウザに<b>返す</b>データの種類を指定するので、<b>HttpServletResponse</b> のメソッドです。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <div class="q" data-c="2">
+    <div class="qt">C4. この授業で、テキスト p.50 の <code>getBytes("ISO8859_1")</code> を使わないのはなぜですか。</div>
+    <ol class="ch"><li><button type="button">Tomcat 10 では getBytes メソッドが使えないから</button></li><li><button type="button">POST では文字化けが起きないから</button></li><li><button type="button">HTML から出力まですべて UTF-8 にそろえていて、getParameter の時点で正しい日本語になっているから</button></li><li><button type="button">シフト JIS で保存しているから</button></li></ol>
+    <div class="ans"><span class="res"></span>正解は <b>3</b>。テキストはシフト JIS で作っていて、ISO8859_1 として読まれた文字を読み直すために getBytes が必要でした。この授業では<b>すべて UTF-8</b> なので不要です。逆に書くと文字化けします。<br><button type="button" class="retry">もう一度解く</button></div>
+  </div>
+  <p class="score" id="score"></p>
+</section>
+
+</main>
+<footer>JavaEE入門 補助資料 ― テキスト p.46〜52「ブラウザからのデータの入力」より</footer>
+
+<script>
+(function(){
+  document.querySelectorAll('.progress[data-for]').forEach(function(out){
+    const sec=document.getElementById(out.dataset.for);
+    const boxes=[...sec.querySelectorAll('.check input')];
+    function update(){
+      const n=boxes.filter(b=>b.checked).length;
+      out.textContent=n===boxes.length?'🎉 すべてできました！':`${n} / ${boxes.length} 完了`;
+    }
+    boxes.forEach(b=>b.addEventListener('change',update));
+    update();
+  });
+})();
+
+(function(){
+  const qs=[...document.querySelectorAll('#s8 .q')];
+  const sc=document.getElementById('score');
+  function score(){
+    const done=qs.filter(q=>q.classList.contains('done'));
+    const ok=done.filter(q=>q.dataset.ok==='1').length;
+    sc.textContent=done.length===qs.length?`${qs.length} 問中 ${ok} 問正解${ok===qs.length?' 🎉':''}`:`${done.length} / ${qs.length} 問 解答済み`;
+  }
+  qs.forEach(q=>{
+    const btns=[...q.querySelectorAll('ol.ch button')];
+    const c=+q.dataset.c, res=q.querySelector('.res');
+    btns.forEach((b,i)=>b.addEventListener('click',()=>{
+      btns.forEach(x=>x.disabled=true);
+      btns[c].classList.add('ok');
+      if(i!==c) b.classList.add('ng');
+      q.dataset.ok=i===c?'1':'0';
+      res.textContent=i===c?'⭕ 正解！':'❌ 残念…';
+      res.style.color=i===c?'var(--biz)':'var(--res)';
+      q.classList.add('done'); score();
+    }));
+    q.querySelector('.retry').addEventListener('click',()=>{
+      btns.forEach(x=>{x.disabled=false;x.classList.remove('ok','ng')});
+      q.classList.remove('done'); delete q.dataset.ok; score();
+    });
+  });
+  score();
+})();
+</script>
+</body>
+</html>
